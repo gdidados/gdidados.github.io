@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDI — Análise de dados, aplicativos e automação com IA</title>
+<meta name="description" content="Análise de dados para apoiar decisões, planilhas, painéis, aplicativos e automação com IA para pequenas empresas e comércios.">
+<meta property="og:title" content="GDI — Fluxos inteligentes">
+<meta property="og:description" content="Dados, planilhas, painéis, aplicativos e automação com IA.">
+<link rel="canonical" href="https://thiagovg-py.github.io/gdi/">
+<meta property="og:url" content="https://thiagovg-py.github.io/gdi/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="google-site-verification" content="gmlw82AU3RJi9wcsesQCxIGeIC9PPcmY2xhPxn4PwLo" />
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%23A3E635'/%3E%3Cg transform='translate(16 16) scale(.8)' fill='none' stroke='%23111111'%3E%3Cpath d='M116.77 43.23A52 52 0 1 0 132 80L84 80' stroke-width='11'/%3E%3Cg fill='%23111111' stroke='none'%3E%3Ccircle cx='80' cy='28' r='15'/%3E%3Ccircle cx='28' cy='80' r='15'/%3E%3Ccircle cx='80' cy='132' r='15'/%3E%3Crect x='104' y='30' width='26' height='26' rx='7'/%3E%3Crect x='119' y='67' width='26' height='26' rx='7'/%3E%3C/g%3E%3Ccircle cx='82' cy='80' r='14' fill='%23fff' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --carvao:#111111; --grafite:#1c1c1c; --linha:#333333;
+  --osso:#f5f5f4; --branco:#ffffff;
+  --limao:#a3e635; --musgo:#3f6212;
+  --cinza:#a8a29e; --pedra:#57534e;
+  --titulo:'Space Grotesk',system-ui,sans-serif;
+  --texto:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--carvao);color:var(--osso);font:400 17px/1.6 var(--texto);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--titulo);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,5.6vw,4.25rem)}
+h2{font-size:clamp(2rem,4.2vw,3.1rem)}
+h3{font-size:1.35rem;line-height:1.2}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--limao);outline-offset:3px}
+.claro :focus-visible,.verde :focus-visible{outline-color:var(--carvao)}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+section{scroll-margin-top:76px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:12px;border:2px solid transparent;font:600 1rem var(--texto);text-decoration:none;cursor:pointer}
+.btn-limao{background:var(--limao);color:var(--carvao)}
+.btn-limao:hover{background:#bef264}
+.btn-linha{border-color:#4a4a4a;color:var(--osso)}
+.btn-linha:hover{border-color:var(--osso)}
+.btn-carvao{background:var(--carvao);color:var(--osso)}
+.btn-carvao:hover{background:#2a2a2a}
+
+/* topo */
+header{position:sticky;top:0;z-index:20;background:var(--carvao);border-bottom:1px solid #262626}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca svg{width:42px;height:42px;--dot:var(--limao)}
+.marca b{font:700 1.6rem/1 var(--titulo);letter-spacing:.06em}
+nav{display:flex;align-items:center;gap:30px}
+nav a:not(.btn){text-decoration:none;font-weight:500;font-size:.97rem;padding:10px 0}
+nav a:not(.btn):hover{color:var(--limao)}
+.abrir{display:none;background:none;border:2px solid #4a4a4a;border-radius:10px;color:var(--osso);width:48px;height:44px;cursor:pointer}
+.abrir svg{width:22px;height:22px;vertical-align:middle}
+@media(max-width:760px){
+  .abrir{display:block}
+  nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:4px;padding:12px 20px 22px;background:var(--carvao);border-bottom:1px solid #333}
+  nav.aberto{display:flex}
+  nav a:not(.btn){padding:12px 0}
+}
+
+/* abertura */
+.hero{padding:64px 0 80px}
+.hero-texto{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:52px}
+.hero-texto p{color:#d6d3d1;font-size:1.14rem;max-width:34em;margin-bottom:26px}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:820px){.hero{padding:40px 0 56px}.hero-texto{grid-template-columns:minmax(0,1fr);gap:22px;margin-bottom:36px}}
+
+/* demonstracao: planilha -> GDI -> decisao */
+.perguntas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.perguntas button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #3d3d3d;background:none;color:var(--osso);font:500 .97rem var(--texto);cursor:pointer}
+.perguntas button:hover{border-color:#777}
+.perguntas button[aria-pressed="true"]{background:var(--limao);border-color:var(--limao);color:var(--carvao);font-weight:600}
+.fluxo{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.1fr);align-items:stretch}
+.planilha{background:var(--osso);color:var(--carvao);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.planilha h3,.resposta h3{font-size:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem;font-variant-numeric:tabular-nums;background:var(--branco);border-radius:8px;overflow:hidden}
+th,td{border:1px solid #d6d3d1;padding:11px 12px;text-align:left}
+th{background:#e7e5e4;font-weight:600}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.nota{font-size:.85rem;color:var(--pedra);margin-top:auto}
+.ponte{position:relative;display:flex;align-items:center;justify-content:center}
+.ponte::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--limao)}
+.ponte span{position:relative;width:84px;height:84px;border-radius:50%;background:var(--carvao);display:flex;align-items:center;justify-content:center}
+.ponte svg{width:76px;height:76px;--dot:var(--limao)}
+.ponte.girando svg{animation:giro .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes giro{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
+.resposta{background:var(--grafite);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:18px}
+.barras{display:flex;flex-direction:column;gap:12px;list-style:none}
+.barras li{display:grid;grid-template-columns:104px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+.trilho{height:18px;background:#2e2e2e;border-radius:6px;overflow:hidden}
+.trilho i{display:block;height:100%;width:0;background:#6b6b6b;border-radius:6px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.barras .alvo i{background:var(--limao)}
+.barras .alvo{font-weight:600;color:var(--limao)}
+.barras li span:last-child{text-align:right}
+.decisao{background:var(--limao);color:var(--carvao);border-radius:14px;padding:18px 20px;margin-top:auto}
+.decisao strong{display:block;font:700 1.28rem/1.25 var(--titulo);margin-bottom:4px}
+.decisao p{color:var(--carvao);font-size:.97rem;margin:0}
+@media(max-width:900px){
+  .fluxo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 104px auto}
+  .ponte::before{left:50%;right:auto;top:0;bottom:0;height:auto;width:6px;margin:0 0 0 -3px}
+}
+@media(max-width:420px){.planilha,.resposta{padding:16px}.barras li{grid-template-columns:86px minmax(0,1fr) 68px;gap:8px}th,td{padding:9px 8px}}
+
+/* servicos */
+.claro{background:var(--osso);color:var(--carvao);padding:92px 0}
+.intro{max-width:640px;margin-bottom:52px}
+.intro p{color:var(--pedra);margin-top:14px}
+.servicos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+.destaque{background:var(--carvao);color:var(--osso);border-radius:28px;padding:36px;position:sticky;top:100px}
+.destaque h3{font-size:2rem;margin:22px 0 14px}
+.destaque p{color:#d6d3d1}
+.destaque ul{list-style:none;margin:24px 0 30px}
+.destaque li{position:relative;padding:11px 0 11px 28px;border-top:1px solid var(--linha)}
+.destaque li::before{content:"";position:absolute;left:2px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--limao)}
+.ic{width:52px;height:52px;flex:none;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ic circle.p{fill:var(--ponto,var(--limao));stroke:none}
+.lista{list-style:none}
+.lista li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:22px;padding:34px 0;border-top:2px solid #d6d3d1}
+.lista li:first-child{border-top:0;padding-top:6px}
+.lista .ic{--ponto:#65a30d}
+.lista h3{font-size:1.6rem;margin-bottom:8px}
+.lista p{color:var(--pedra);max-width:34em}
+.lista p.ex{color:var(--musgo);font-weight:500;margin-top:10px;font-size:.97rem}
+@media(max-width:860px){.claro{padding:64px 0}.servicos{grid-template-columns:minmax(0,1fr);gap:36px}.destaque{position:static;padding:26px}}
+@media(max-width:480px){.lista li{grid-template-columns:minmax(0,1fr);gap:14px}}
+
+/* processo (sequencia real) */
+.processo{padding:92px 0}
+.etapas{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:e}
+.etapas li{counter-increment:e;position:relative;padding:76px 28px 0 0}
+.etapas li::before{content:counter(e);position:absolute;top:0;left:0;z-index:1;width:48px;height:48px;border-radius:50%;border:5px solid var(--osso);background:var(--carvao);display:flex;align-items:center;justify-content:center;font:700 1.1rem var(--titulo)}
+.etapas li::after{content:"";position:absolute;top:21px;left:48px;right:0;height:6px;background:var(--osso)}
+.etapas li:last-child::before{background:var(--limao);border-color:var(--limao);color:var(--carvao)}
+.etapas li:last-child::after{display:none}
+.etapas h3{margin-bottom:8px}
+.etapas p{color:var(--cinza);font-size:.98rem}
+@media(max-width:820px){
+  .processo{padding:64px 0}
+  .etapas{grid-template-columns:minmax(0,1fr)}
+  .etapas li{padding:6px 0 34px 72px;min-height:96px}
+  .etapas li::after{top:48px;bottom:0;left:21px;right:auto;width:6px;height:auto}
+}
+
+/* duvidas */
+.duvidas{padding:0 0 96px}
+.duvidas .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px;align-items:start}
+details{border-bottom:1px solid var(--linha)}
+details:first-of-type{border-top:1px solid var(--linha)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font:500 1.2rem/1.35 var(--titulo)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.8rem;line-height:1;color:var(--limao)}
+details[open] summary::after{content:"−"}
+details p{color:#d6d3d1;padding:0 0 24px;max-width:36em}
+@media(max-width:760px){.duvidas{padding-bottom:64px}.duvidas .wrap{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+/* contato */
+.verde{background:var(--limao);color:var(--carvao);padding:92px 0}
+.verde .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.verde h2{font-size:clamp(2.3rem,5vw,3.8rem);margin-bottom:18px}
+.verde > .wrap > div p{max-width:30em;font-size:1.1rem}
+.direto{margin-top:22px;font-weight:600;overflow-wrap:anywhere}
+form{background:var(--osso);border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:18px}
+label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:.97rem}
+input,select,textarea{width:100%;font:400 1rem var(--texto);color:var(--carvao);background:var(--branco);border:2px solid #a8a29e;border-radius:10px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+.ajuda{font-size:.87rem;color:var(--pedra);text-align:center}
+@media(max-width:820px){.verde{padding:60px 0}.verde .wrap{grid-template-columns:minmax(0,1fr);gap:32px}form{padding:20px}}
+
+footer{padding:56px 0}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
+footer p{color:var(--cinza);font-size:.95rem}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gdi" viewBox="8 8 144 144">
+    <path d="M116.77 43.23 A52 52 0 0 0 88.49 28.70 M71.51 28.70 A52 52 0 0 0 28.70 71.51 M28.70 88.49 A52 52 0 0 0 71.51 131.30 M88.49 131.30 A52 52 0 0 0 132.00 80.00 L84 80" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/>
+    <g fill="none" stroke="currentColor" stroke-width="7"><circle cx="80" cy="28" r="12"/><circle cx="28" cy="80" r="12"/><circle cx="80" cy="132" r="12"/></g>
+    <rect x="104" y="30" width="26" height="26" rx="7" fill="currentColor"/><rect x="119" y="67" width="26" height="26" rx="7" fill="currentColor"/>
+    <circle cx="82" cy="80" r="14" style="fill:var(--dot,#a3e635)"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="wrap topo">
+    <a class="marca" href="#inicio" aria-label="GDI, ir para o início"><svg aria-hidden="true"><use href="#gdi"/></svg><b>GDI</b></a>
+    <button class="abrir" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <nav id="menu" aria-label="Principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#perguntas-frequentes">Dúvidas</a>
+      <a class="btn btn-limao" href="#contato">Pedir orçamento</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-texto">
+        <h1>Seus dados prontos para decidir.</h1>
+        <div>
+          <p>A GDI organiza planilhas, analisa os números, cria painéis e aplicativos e automatiza tarefas com IA para pequenas empresas e comércios.</p>
+          <div class="acoes">
+            <a class="btn btn-limao" href="#contato">Pedir orçamento</a>
+            <a class="btn btn-linha" href="#servicos">Ver serviços</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="perguntas" role="group" aria-label="Escolha uma pergunta para ver o exemplo">
+        <button type="button" data-caso="estoque" aria-pressed="true">O que preciso repor?</button>
+        <button type="button" data-caso="gastos" aria-pressed="false">Onde gasto mais?</button>
+        <button type="button" data-caso="pedidos" aria-pressed="false">Qual pedido vem primeiro?</button>
+      </div>
+      <div class="fluxo">
+        <div class="planilha">
+          <h3>Sua planilha</h3>
+          <table><thead id="cab"></thead><tbody id="corpo"></tbody></table>
+          <p class="nota">Exemplo com dados fictícios.</p>
+        </div>
+        <div class="ponte" aria-hidden="true"><span><svg><use href="#gdi"/></svg></span></div>
+        <div class="resposta">
+          <h3 id="medida"></h3>
+          <ul class="barras" id="barras"></ul>
+          <div class="decisao" aria-live="polite"><strong id="titulo-decisao"></strong><p id="motivo"></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="claro" id="servicos">
+    <div class="wrap">
+      <div class="intro">
+        <h2>O que a GDI faz por você</h2>
+        <p>Contrate um serviço só ou combine vários. O ponto de partida é o problema que você quer resolver.</p>
+      </div>
+      <div class="servicos">
+        <article class="destaque">
+          <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 41h34M13 41V29M24 41V19M35 41V9"/><circle class="p" cx="35" cy="9" r="5"/></svg>
+          <h3>Análise de dados e apoio à decisão</h3>
+          <p>Transformamos registros soltos em respostas: o que está indo bem, onde há perda e qual ação vale a pena primeiro. A decisão continua sendo sua, agora com base em números.</p>
+          <ul>
+            <li>Perguntas do negócio respondidas com seus dados</li>
+            <li>Indicadores explicados em linguagem simples</li>
+            <li>Painéis em Power BI ou HTML ligados ao Google Planilhas</li>
+            <li>Acompanhamento para manter o painel funcionando</li>
+          </ul>
+          <a class="btn btn-limao" href="#contato" data-servico="Análise de dados e decisão">Quero analisar meus dados</a>
+        </article>
+
+        <ul class="lista">
+          <li>
+            <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="6"/><path d="M6 18h36M6 29h36M19 18v22"/><circle class="p" cx="31" cy="29" r="4.5"/></svg>
+            <div><h3>Planilhas</h3><p>Criação e organização de planilhas com fórmulas, validações e relatórios, em Excel ou Google Planilhas.</p><p class="ex">Exemplos: controle de estoque, custos, vendas e agenda.</p></div>
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24V8M24 24l14 8M24 24l-14 8"/><circle cx="24" cy="8" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="10" cy="32" r="4"/><circle class="p" cx="24" cy="24" r="5.5"/></svg>
+            <div><h3>Automação com IA</h3><p>Tarefas repetidas passam a andar sozinhas, com a IA ajudando a ler, classificar e resumir informações.</p><p class="ex">Exemplos: preencher cadastros, montar relatórios e organizar pedidos.</p></div>
+          </li>
+          <li>
+            <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="7"/><path d="M20 11h8"/><circle class="p" cx="24" cy="35" r="4.5"/></svg>
+            <div><h3>Aplicativos</h3><p>Aplicativos sob medida para registrar e consultar informações no celular ou no computador.</p><p class="ex">Exemplos: estoque, ordens de serviço e controle de atividades.</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="processo" id="como-funciona">
+    <div class="wrap">
+      <div class="intro"><h2>Como funciona</h2></div>
+      <ol class="etapas">
+        <li><h3>Conversa</h3><p>Você conta o que toma tempo ou qual decisão está difícil.</p></li>
+        <li><h3>Diagnóstico</h3><p>Olhamos suas planilhas e sistemas e definimos o escopo, o prazo e o valor.</p></li>
+        <li><h3>Construção</h3><p>Você acompanha as versões e pede ajustes antes da entrega.</p></li>
+        <li><h3>Uso no dia a dia</h3><p>Entregamos, explicamos como usar e combinamos a manutenção.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="duvidas" id="perguntas-frequentes">
+    <div class="wrap">
+      <h2>Dúvidas comuns</h2>
+      <div>
+        <details><summary>Preciso ter os dados organizados?</summary><p>Não. Organizar as informações pode ser a primeira parte do trabalho.</p></details>
+        <details><summary>Dá para usar a planilha que já tenho?</summary><p>Na maioria dos casos vale começar por ela. No diagnóstico avaliamos o que aproveitar e o que ajustar.</p></details>
+        <details><summary>A IA vai decidir no meu lugar?</summary><p>Não. Ela ajuda a processar informações e a sugerir caminhos. Quem decide é você.</p></details>
+        <details><summary>Quanto custa?</summary><p>Depende do tamanho do trabalho. Depois da conversa e do diagnóstico, você recebe o valor antes de começar.</p></details>
+        <details><summary>Atendem à distância?</summary><p>Sim, o atendimento pode ser feito on-line para qualquer região do Brasil.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="verde" id="contato">
+    <div class="wrap">
+      <div>
+        <h2>Qual decisão está difícil hoje?</h2>
+        <p>Escreva em poucas linhas. O botão abre o WhatsApp com a mensagem pronta para você conferir e enviar.</p>
+        <p class="direto">Contato direto: <a id="link-direto" href="https://wa.me/554391727557" target="_blank" rel="noopener">wa.me/554391727557</a></p>
+      </div>
+      <form id="form">
+        <label>Seu nome<input id="nome" autocomplete="name"></label>
+        <label>Serviço
+          <select id="servico">
+            <option>Análise de dados e decisão</option>
+            <option>Planilhas</option>
+            <option>Automação com IA</option>
+            <option>Aplicativos</option>
+            <option>Ainda não sei</option>
+          </select>
+        </label>
+        <label>O que você precisa?<textarea id="mensagem" placeholder="Ex.: quero saber quais produtos repor toda semana."></textarea></label>
+        <a class="btn btn-carvao" id="enviar" href="https://wa.me/554391727557" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+        <p class="ajuda">Nada é enviado antes de você confirmar no WhatsApp.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="marca" href="#inicio" aria-label="GDI, voltar ao início"><svg aria-hidden="true"><use href="#gdi"/></svg><b>GDI</b></a>
+    <p>Fluxos inteligentes. Dados, planilhas, aplicativos e automação com IA.</p>
+    <p>© <span id="ano">2026</span> GDI</p>
+  </div>
+</footer>
+
+<script>
+// Para trocar o número de contato, altere aqui e nos dois links wa.me do HTML.
+const WHATSAPP = '554391727557';
+
+const reais = v => 'R$ ' + v.toLocaleString('pt-BR');
+const decimal = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1});
+
+const casos = {
+  estoque: {
+    colunas: ['Produto', 'Estoque', 'Venda/semana'],
+    linhas: [['Produto A', 12, 30], ['Produto B', 80, 10], ['Produto C', 33, 22], ['Produto D', 60, 15]],
+    medida: 'Semanas que o estoque aguenta',
+    barras: l => l.map(([n, e, v]) => ({n, v: e / v, t: decimal(e / v) + ' sem.'})),
+    alvo: b => b.reduce((a, x) => x.v < a.v ? x : a),
+    decisao: a => ['Repor o ' + a.n + ' primeiro', 'O estoque atual cobre menos de meia semana de vendas.']
+  },
+  gastos: {
+    colunas: ['Categoria', 'Gasto no mês'],
+    linhas: [['Frete', 4200], ['Manutenção', 6800], ['Energia', 2100], ['Embalagem', 1500]],
+    formato: [null, reais],
+    medida: 'Parte de cada gasto no total',
+    barras: l => { const s = l.reduce((a, x) => a + x[1], 0); return l.map(([n, g]) => ({n, v: g / s, t: Math.round(g / s * 100) + '%'})); },
+    alvo: b => b.reduce((a, x) => x.v > a.v ? x : a),
+    decisao: a => ['Revisar ' + a.n.toLowerCase() + ' primeiro', 'É a maior despesa: ' + a.t + ' do total do mês.']
+  },
+  pedidos: {
+    colunas: ['Pedido', 'Dias de atraso'],
+    linhas: [['Pedido 101', 1], ['Pedido 102', 6], ['Pedido 103', 2], ['Pedido 104', 4]],
+    medida: 'Atraso de cada pedido',
+    barras: l => l.map(([n, d]) => ({n, v: d, t: d + (d === 1 ? ' dia' : ' dias')})),
+    alvo: b => b.reduce((a, x) => x.v > a.v ? x : a),
+    decisao: a => ['Atender o ' + a.n.toLowerCase() + ' primeiro', 'É o que está há mais tempo atrasado: ' + a.t + '.']
+  }
+};
+
+const $ = id => document.getElementById(id);
+const linhaHTML = (cels, tag) => '<tr>' + cels.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+const ponte = document.querySelector('.ponte');
+
+function mostrar(chave, animar) {
+  const c = casos[chave];
+  $('cab').innerHTML = linhaHTML(c.colunas, 'th');
+  $('corpo').innerHTML = c.linhas.map(l => linhaHTML(l.map((v, i) => c.formato?.[i] ? c.formato[i](v) : v), 'td')).join('');
+  const b = c.barras(c.linhas), alvo = c.alvo(b), maior = Math.max(...b.map(x => x.v));
+  $('medida').textContent = c.medida;
+  $('barras').innerHTML = b.map(x => `<li class="${x === alvo ? 'alvo' : ''}"><span>${x.n}</span><span class="trilho"><i data-w="${Math.max(x.v / maior * 100, 4)}"></i></span><span>${x.t}</span></li>`).join('');
+  const [titulo, motivo] = c.decisao(alvo);
+  $('titulo-decisao').textContent = titulo;
+  $('motivo').textContent = motivo;
+  void $('barras').offsetWidth;
+  $('barras').querySelectorAll('i').forEach(i => i.style.width = i.dataset.w + '%');
+  if (animar) { ponte.classList.remove('girando'); void ponte.offsetWidth; ponte.classList.add('girando'); }
+}
+
+document.querySelectorAll('[data-caso]').forEach(botao => botao.addEventListener('click', () => {
+  document.querySelectorAll('[data-caso]').forEach(b => b.setAttribute('aria-pressed', b === botao));
+  mostrar(botao.dataset.caso, true);
+}));
+mostrar('estoque', true);
+
+// menu no celular
+const abrir = document.querySelector('.abrir'), menu = $('menu');
+function alternar(aberto) {
+  menu.classList.toggle('aberto', aberto);
+  abrir.setAttribute('aria-expanded', aberto);
+  abrir.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+}
+abrir.addEventListener('click', () => alternar(!menu.classList.contains('aberto')));
+menu.addEventListener('click', e => { if (e.target.closest('a')) alternar(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') alternar(false); });
+
+// mensagem do WhatsApp montada enquanto a pessoa digita
+function montarLink() {
+  const nome = $('nome').value.trim(), msg = $('mensagem').value.trim();
+  let texto = 'Olá! ' + (nome ? 'Meu nome é ' + nome + '. ' : '') + 'Vim pelo site da GDI. Serviço: ' + $('servico').value + '.';
+  if (msg) texto += '\n\n' + msg;
+  $('enviar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
+}
+$('form').addEventListener('input', montarLink);
+$('form').addEventListener('change', montarLink);
+$('form').addEventListener('submit', e => e.preventDefault());
+document.querySelectorAll('[data-servico]').forEach(a => a.addEventListener('click', () => { $('servico').value = a.dataset.servico; montarLink(); }));
+montarLink();
+$('ano').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
